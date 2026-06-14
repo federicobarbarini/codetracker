@@ -1,0 +1,5 @@
+{
+  "serverUrl": "https://server:8443",
+  "apiKey": "ct_INSERISCI_LA_TUA_KEY",
+  "logLevel": "Debug"
+}

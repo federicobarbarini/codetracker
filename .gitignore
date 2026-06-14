@@ -1,0 +1,7 @@
+# Output di pubblicazione (generati da publish.bat / dotnet publish)
+publish/
+_publish/
+server-aspnet/publish/
+
+# Cartella di lavoro di Claude Code
+.claude/

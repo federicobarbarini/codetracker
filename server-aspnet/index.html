@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeTracker — cruscotto del team</title>
+<style>
+  :root{
+    --ink:#1c2733; --ink-soft:#5b6b7b; --paper:#eef1f4; --card:#ffffff;
+    --line:#d4dbe2; --accent:#b3541e; --accent-soft:#f3e2d6; --ok:#2e6e4e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+  header{display:flex;align-items:baseline;gap:14px;padding:22px 28px;border-bottom:2px solid var(--ink)}
+  header h1{margin:0;font-size:19px;letter-spacing:.04em;text-transform:uppercase}
+  header .sub{color:var(--ink-soft);font-size:13px}
+  header .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+  input,select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+  button{font:inherit;padding:6px 14px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:4px;cursor:pointer}
+  main{max-width:1060px;margin:0 auto;padding:26px 28px;display:grid;gap:26px}
+  section h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+  .card .name{font-size:13px;color:var(--ink-soft)}
+  .card .time{font-family:Consolas,Menlo,monospace;font-size:24px;margin-top:2px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);background:#f7f9fa}
+  td.mono{font-family:Consolas,Menlo,monospace;font-size:13px;white-space:nowrap}
+  td .msg{display:block;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar{display:inline-block;height:9px;background:var(--accent);border-radius:2px;margin-right:8px;vertical-align:middle;min-width:2px}
+  .dur{font-family:Consolas,Menlo,monospace}
+  #login{max-width:380px;margin:90px auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:26px}
+  #login h1{font-size:17px;margin:0 0 6px}
+  #login p{color:var(--ink-soft);font-size:13px;margin:0 0 16px}
+  #login input{width:100%;margin-bottom:12px}
+  .empty{color:var(--ink-soft);padding:18px;text-align:center}
+  @media (max-width:640px){header{flex-wrap:wrap}main{padding:16px}}
+</style>
+</head>
+<body>
+
+<div id="login" hidden>
+  <h1>CodeTracker</h1>
+  <p>Inserisci la tua API key per consultare il cruscotto del team.</p>
+  <input id="key" type="password" placeholder="ct_…" autocomplete="off">
+  <button onclick="saveKey()">Entra</button>
+</div>
+
+<div id="appui" hidden>
+<header>
+  <h1>CodeTracker</h1>
+  <span class="sub">tempo di sviluppo per commit — tutto il team</span>
+  <div class="right">
+    <select id="days" onchange="loadAll()">
+      <option value="7">ultimi 7 giorni</option>
+      <option value="30" selected>ultimi 30 giorni</option>
+      <option value="90">ultimi 90 giorni</option>
+      <option value="365">ultimo anno</option>
+    </select>
+    <button onclick="logout()" style="background:transparent;color:var(--ink)">Esci</button>
+  </div>
+</header>
+<main>
+  <section id="adminsec" hidden>
+    <h2>Gestione utenti (admin)</h2>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+      <input id="nuname" placeholder="Nome nuovo utente">
+      <label style="font-size:13px;color:var(--ink-soft)"><input id="nuadmin" type="checkbox"> admin</label>
+      <button onclick="createUser()">Crea utente</button>
+    </div>
+    <table>
+      <thead><tr><th>Utente</th><th>API key</th><th>Ruolo</th></tr></thead>
+      <tbody id="userlist"></tbody>
+    </table>
+  </section>
+  <section>
+    <h2>Tempo per sviluppatore</h2>
+    <div id="users" class="cards"></div>
+  </section>
+  <section>
+    <h2>Tempo per progetto</h2>
+    <div id="projects" class="cards"></div>
+  </section>
+  <section>
+    <h2>Tempo per issue</h2>
+    <table>
+      <thead><tr><th>Issue</th><th>Repo</th><th>Commit</th><th>Coding</th><th>Browsing</th><th>Totale</th></tr></thead>
+      <tbody id="issues"></tbody>
+    </table>
+  </section>
+  <section>
+    <h2>Commit con durata di sviluppo</h2>
+    <table>
+      <thead><tr><th>Quando</th><th>Autore</th><th>Repo / branch</th><th>Commit</th><th>Durata</th></tr></thead>
+      <tbody id="commits"></tbody>
+    </table>
+  </section>
+</main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m`};
+const key=()=>localStorage.getItem("ct_key")||"";
+
+function saveKey(){localStorage.setItem("ct_key",$("key").value.trim());boot();}
+function logout(){localStorage.removeItem("ct_key");boot();}
+
+async function api(path){
+  const r=await fetch(path,{headers:{"X-Api-Key":key()}});
+  if(r.status===401){logout();throw new Error("unauthorized");}
+  return r.json();
+}
+
+async function loadAll(){
+  const d=$("days").value;
+  const [sum,com,iss]=await Promise.all([api(`api/report/summary?days=${d}`),api(`api/report/commits?days=${d}`),api(`api/report/issues?days=${d}`)]);
+  $("users").innerHTML=sum.users.map(u=>
+    `<div class="card"><div class="name">${u.name}</div><div class="time">${fmt(u.seconds)}</div></div>`).join("")
+    ||'<div class="empty">Nessun dato</div>';
+  $("projects").innerHTML=Object.entries(sum.projects).sort((a,b)=>b[1]-a[1]).map(([p,s])=>
+    `<div class="card"><div class="name">${p}</div><div class="time">${fmt(s)}</div></div>`).join("")
+    ||'<div class="empty">Nessun dato</div>';
+  $("issues").innerHTML=iss.issues.map(i=>
+    `<tr><td class="mono">#${i.issue}</td><td class="mono">${i.repo||""}</td><td class="mono">${i.commits}</td>
+      <td class="mono dur">${i.coding_seconds?fmt(i.coding_seconds):"—"}</td>
+      <td class="mono dur">${i.browsing_seconds?fmt(i.browsing_seconds):"—"}</td>
+      <td class="mono dur">${fmt(i.seconds)}</td></tr>`).join("")
+    ||'<tr><td colspan="6" class="empty">Nessuna issue nel periodo</td></tr>';
+  const max=Math.max(...com.commits.map(c=>c.duration_seconds),1);
+  $("commits").innerHTML=com.commits.map(c=>{
+    const w=Math.round(120*c.duration_seconds/max);
+    const when=new Date(c.ts*1000).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+    return `<tr><td class="mono">${when}</td><td>${c.author}</td>
+      <td class="mono">${c.repo}<br><span style="color:var(--ink-soft)">${c.branch}</span></td>
+      <td><span class="mono">${c.hash.slice(0,8)}</span> <span class="msg" title="${c.message}">${c.message}</span></td>
+      <td class="mono"><span class="bar" style="width:${w}px"></span><span class="dur">${fmt(c.duration_seconds)}</span></td></tr>`;
+  }).join("")||'<tr><td colspan="5" class="empty">Nessun commit nel periodo</td></tr>';
+}
+
+async function loadUsers(){
+  const {users}=await api("api/users");
+  $("userlist").innerHTML=users.map(u=>
+    `<tr><td>${u.name}</td><td class="mono">${u.api_key}</td><td>${u.is_admin?"admin":"utente"}</td></tr>`).join("")
+    ||'<tr><td colspan="3" class="empty">Nessun utente</td></tr>';
+}
+
+async function createUser(){
+  const name=$("nuname").value.trim();
+  if(!name)return;
+  const r=await fetch("api/users",{method:"POST",
+    headers:{"X-Api-Key":key(),"Content-Type":"application/json"},
+    body:JSON.stringify({name,isAdmin:$("nuadmin").checked})});
+  const d=await r.json();
+  if(!r.ok){alert(d.detail||"Errore nella creazione");return;}
+  $("nuname").value="";$("nuadmin").checked=false;
+  await loadUsers();
+  alert(`Utente "${d.name}" creato.\nAPI key (mostrata una sola volta):\n${d.api_key}`);
+}
+
+async function boot(){
+  const has=!!key();
+  $("login").hidden=has; $("appui").hidden=!has;
+  if(!has)return;
+  let me; try{me=await api("api/me");}catch(e){return;}
+  $("adminsec").hidden=!me.is_admin;
+  if(me.is_admin) loadUsers().catch(()=>{});
+  loadAll().catch(()=>{});
+}
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0E76C4"/>
+      <stop offset="1" stop-color="#005A9E"/>
+    </linearGradient>
+    <linearGradient id="face" x1="40" y1="36" x2="100" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCEBFA"/>
+    </linearGradient>
+  </defs>
+
+  <!-- sfondo arrotondato stile VS Code -->
+  <rect x="2" y="2" width="124" height="124" rx="26" fill="url(#bg)"/>
+
+  <!-- accenno di codice </> ai lati dell'orologio -->
+  <g stroke="#9FD0F5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.9">
+    <polyline points="34,50 22,64 34,78"/>
+    <polyline points="94,50 106,64 94,78"/>
+  </g>
+
+  <!-- quadrante orologio -->
+  <circle cx="64" cy="64" r="34" fill="url(#face)" stroke="#FFFFFF" stroke-width="3"/>
+  <circle cx="64" cy="64" r="34" fill="none" stroke="#0A4E86" stroke-width="2" opacity="0.25"/>
+
+  <!-- tacche delle ore -->
+  <g stroke="#1B6FB3" stroke-width="3" stroke-linecap="round">
+    <line x1="64" y1="36" x2="64" y2="42"/>
+    <line x1="64" y1="86" x2="64" y2="92"/>
+    <line x1="36" y1="64" x2="42" y2="64"/>
+    <line x1="86" y1="64" x2="92" y2="64"/>
+  </g>
+
+  <!-- lancette -->
+  <g stroke-linecap="round">
+    <line x1="64" y1="64" x2="64" y2="45" stroke="#0A3D66" stroke-width="5"/>
+    <line x1="64" y1="64" x2="80" y2="70" stroke="#0E76C4" stroke-width="5"/>
+  </g>
+  <circle cx="64" cy="64" r="4.5" fill="#0A3D66"/>
+</svg>

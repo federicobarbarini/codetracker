@@ -1,0 +1,67 @@
+{
+  "name": "codetracker",
+  "displayName": "CodeTracker",
+  "description": "Time tracking self-hosted per il team: heartbeats e durata di sviluppo per commit (sostituto di WakaTime).",
+  "version": "1.1.0",
+  "publisher": "federico-barbarini",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/federico-barbarini/codetracker.git"
+  },
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "CodeTracker",
+      "properties": {
+        "codetracker.serverUrl": {
+          "type": "string",
+          "default": "http://localhost:8077",
+          "description": "URL del server CodeTracker del team."
+        },
+        "codetracker.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "API key personale (generata sul server con add-user)."
+        },
+        "codetracker.heartbeatIntervalSeconds": {
+          "type": "number",
+          "default": 120,
+          "description": "Frequenza minima di invio heartbeat per lo stesso file."
+        },
+        "codetracker.trackWindowFocusTime": {
+          "type": "boolean",
+          "default": true,
+          "description": "Conta anche il tempo in cui la finestra di VS Code è a fuoco, non solo l'editing dei file: include così la chat di Copilot/AI, la lettura e la navigazione. Disattiva per conteggiare solo le modifiche ai file."
+        },
+        "codetracker.windowActivityIntervalSeconds": {
+          "type": "number",
+          "default": 120,
+          "description": "Frequenza degli heartbeat a tempo quando la finestra è a fuoco (usato solo se trackWindowFocusTime è attivo)."
+        },
+        "codetracker.logLevel": {
+          "type": "string",
+          "enum": ["Debug", "Info", "Warn", "Error"],
+          "default": "Info",
+          "description": "Livello di dettaglio del log su file (%APPDATA%\\CodeTracker\\vscode.log)."
+        }
+      }
+    },
+    "commands": [
+      { "command": "codetracker.openDashboard", "title": "CodeTracker: apri il cruscotto del team" }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}

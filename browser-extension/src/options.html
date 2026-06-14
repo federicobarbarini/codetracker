@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>CodeTracker Web — impostazioni</title>
+<style>
+  :root{ --ink:#1c2733; --soft:#5b6b7b; --line:#d4dbe2; --accent:#b3541e; --ok:#2e6e4e; --err:#b3261e; }
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1f4;color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+  main{max-width:560px;margin:36px auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:26px}
+  h1{font-size:18px;margin:0 0 4px}
+  p.sub{color:var(--soft);font-size:13px;margin:0 0 20px}
+  label{display:block;font-size:13px;color:var(--soft);margin:14px 0 4px}
+  input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:4px}
+  button{font:inherit;margin-top:18px;padding:8px 16px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:4px;cursor:pointer}
+  #status{margin-top:14px;font-size:13px;min-height:18px}
+  #status.ok{color:var(--ok)} #status.err{color:var(--err)}
+  .sites{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+  .sites h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:0 0 8px}
+  .site{font-size:13px;padding:4px 0}
+  .site .dom{font-family:Consolas,monospace}
+  .site .type{color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+  <h1>CodeTracker Web</h1>
+  <p class="sub">Configura il server e la tua API key personale (la stessa usata dall'estensione VS Code).</p>
+
+  <label for="serverUrl">URL del server</label>
+  <input id="serverUrl" type="text" placeholder="https://server:8443" autocomplete="off">
+
+  <label for="apiKey">API key</label>
+  <input id="apiKey" type="password" placeholder="ct_…" autocomplete="off">
+
+  <button id="save">Salva e verifica</button>
+  <div id="status"></div>
+
+  <div class="sites">
+    <h2>Siti tracciati (dal server)</h2>
+    <div id="sites"><span class="site type">—</span></div>
+  </div>
+</main>
+<script src="options.js"></script>
+</body>
+</html>

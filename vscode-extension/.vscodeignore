@@ -1,0 +1,8 @@
+node_modules/**
+src/**
+tsconfig.json
+*.vsix
+.claude/**
+package-lock.json
+media/icon.svg
+media/icon-256.png

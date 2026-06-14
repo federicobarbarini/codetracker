@@ -1,0 +1,5 @@
+{
+    "dotnet.preferCSharpExtension": true,
+    "dotnet.defaultSolution": "server-aspnet/CodeTracker.Server.sln",
+    "claudeCode.useTerminal": true
+}

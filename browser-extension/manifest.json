@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "CodeTracker Web",
+  "version": "1.0.0",
+  "description": "Traccia il tempo trascorso sui siti configurati lato server e, su GitHub, lo collega alle issue/PR (CodeTracker).",
+  "permissions": ["tabs", "storage", "idle", "alarms"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "src/background.js",
+    "scripts": ["src/background.js"]
+  },
+  "options_ui": {
+    "page": "src/options.html",
+    "open_in_tab": true
+  },
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "CodeTracker"
+  },
+  "icons": {
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "codetracker-web@federico-barbarini",
+      "strict_min_version": "109.0"
+    }
+  }
+}
